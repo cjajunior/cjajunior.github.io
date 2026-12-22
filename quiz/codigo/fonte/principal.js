@@ -102,7 +102,7 @@ function App() {
     ${!loja.rede && e && html`<p class="faixa" role="status">Sem conexão. Tentando voltar…</p>`}
     ${e?.pausada && fase === 'jogo' && html`<p class="faixa calma">Pausa. ${e.fase === 'vez' ? 'A roleta está travada até a partida continuar.' : 'A partida para depois desta pergunta.'}</p>`}
     ${fase === 'inicio' && html`<${Inicio} convite=${convite} semConvite=${() => { setConvite(null); history.replaceState(null, '', linkDaSala()); }} quem=${quem} setQuem=${setQuem} avisar=${avisar} regras=${() => setFolha('regras')}
-      voltar=${voltarPara && { sala: voltarPara.sala, ir: async () => { if (!(await retomar(voltarPara))) { setVoltar(null); avisar('Essa sala não está mais com o seu lugar. Entre de novo com o código.'); } } }} />`}
+      voltar=${voltarPara && { sala: voltarPara.sala, ir: async () => { try { if (await retomar(voltarPara)) return; avisar('Seu lugar nessa sala já foi liberado. Entre de novo com o código.'); } catch (x) { if (x.cod !== 'sala_nao_existe') throw x; largar(); avisar('Essa sala não existe mais. Crie outra.'); } setVoltar(null); } }} />`}
     ${fase === 'sala' && html`<${Espera} e=${e} eu=${eu} avisar=${avisar} configurar=${() => setFolha('config')} regras=${() => setFolha('regras')} />`}
     ${fase === 'jogo' && html`<${Placar} e=${e} eu=${eu} />
       ${!participo && html`<p class="faixa calma">Você está assistindo. Na próxima partida você entra.</p>`}

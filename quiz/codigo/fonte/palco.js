@@ -125,7 +125,7 @@ export class Palco {
     let ant = performance.now(), soma = 0, n = 0, ruins = 0; const roda = (agora) => {
       if (this.parou) return; this.raf = requestAnimationFrame(roda); if (document.hidden) { ant = agora; return; } const dt = (agora - ant) / 1000; ant = agora; this.medir(); this.passo(min(dt, 0.1)); this.desenhar(); aCada?.(dt);
       // celular fraco: baixa a resolução e, se precisar, tira a sombra
-      if (dt < 1) { soma += dt; n++; } if (n >= 50 || soma > 5) { const md = soma / n; soma = n = 0; if (md > 0.030 && this.dpr > 1) this.dpr = max(1, this.dpr - 0.35); else if (md > 0.042 && this.r.shadowMap.enabled) { this.r.shadowMap.enabled = false; this.foco.castShadow = false; this.cena.traverse((o) => { if (o.material) o.material.needsUpdate = true; }); } else if (md > 0.125 && this.gente.size && ++ruins >= 2) aoPesar?.(); }
+      if (dt < 1) { soma += dt; n++; } if (n >= 50 || soma > 5) { const md = soma / n; soma = n = 0; if (md > 0.038 && this.dpr > 1) this.dpr = max(1, this.dpr - 0.35); else if (md > 0.045 && this.r.shadowMap.enabled) { this.r.shadowMap.enabled = false; this.foco.castShadow = false; this.cena.traverse((o) => { if (o.material) o.material.needsUpdate = true; }); } else if (md > 0.125 && this.gente.size && ++ruins >= 2) aoPesar?.(); }
     }; this.raf = requestAnimationFrame(roda);
   }
 }
