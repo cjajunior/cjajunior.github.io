@@ -51,7 +51,7 @@ function App() {
 
   // endereço da página sempre com o código da sala; o botão "voltar" do celular não derruba ninguém
   useEffect(() => {
-    if (!loja.sala) return; const url = linkDaSala(loja.sala); history.replaceState({ b: 0 }, '', url); history.pushState({ b: 1 }, '', url);
+    if (!loja.sala) return; setAvisos([]); const url = linkDaSala(loja.sala); history.replaceState({ b: 0 }, '', url); history.pushState({ b: 1 }, '', url);
     const f = () => { history.pushState({ b: 1 }, '', url); setFolha('menu'); }; addEventListener('popstate', f); telaAcesa(true);
     return () => { removeEventListener('popstate', f); telaAcesa(false); };
   }, [loja.sala]);
