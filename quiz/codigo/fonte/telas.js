@@ -82,7 +82,8 @@ export function Inicio({ convite, semConvite, quem, setQuem, voltar, avisar, reg
 }
 
 /* ---------------------------------------------------------------- sala de espera */
-export const linkDaSala = (s) => `${location.origin}${location.pathname}?sala=${s}`;
+const CAMINHO = location.pathname.replace(/index\.html$/, '');
+export const linkDaSala = (s) => `${location.origin}${CAMINHO}${s ? `?sala=${s}` : ''}`;
 export async function copiar(txt) { try { await navigator.clipboard.writeText(txt); return true; } catch { return false; } }
 
 export function Espera({ e, eu, avisar, configurar, regras }) {

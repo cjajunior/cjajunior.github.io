@@ -15,8 +15,12 @@ const pulso = (x) => max(0, sin(x));
 
 const carregador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const guardados = new Map();
+// tenta três vezes; se não der mesmo, quem chamou mostra o retrato no lugar do boneco
+async function insistir(url) {
+  for (let i = 0; ; i++) { try { return await carregador.loadAsync(url); } catch (e) { if (i >= 2) throw e; await new Promise((f) => setTimeout(f, 700 * (i + 1))); } }
+}
 export function baixarBoneco(url) {
-  if (!guardados.has(url)) guardados.set(url, carregador.loadAsync(url));
+  if (!guardados.has(url)) guardados.set(url, insistir(url).catch((e) => { guardados.delete(url); throw e; }));
   return guardados.get(url);
 }
 

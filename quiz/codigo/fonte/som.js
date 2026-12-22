@@ -3,7 +3,7 @@ let ctx = null, saida = null, ruidoBuf = null;
 const ler = () => { try { return localStorage.getItem('berlinda.mudo') === '1'; } catch { return false; } };
 let mudo = ler();
 export const estaMudo = () => mudo;
-export function mudar(v) { mudo = v; try { localStorage.setItem('berlinda.mudo', v ? '1' : '0'); } catch { /* aba anônima */ } if (saida) saida.gain.setTargetAtTime(v ? 0 : 0.7, ctx.currentTime, 0.02); }
+export function mudar(v) { mudo = v; try { localStorage.setItem('berlinda.mudo', v ? '1' : '0'); } catch { /* aba anônima */ } if (saida) saida.gain.setTargetAtTime(v ? 0 : 2.4, ctx.currentTime, 0.02); }
 
 // o navegador só libera som depois de um toque
 export function destravar() {
@@ -11,7 +11,7 @@ export function destravar() {
     if (!ctx) {
       ctx = new (window.AudioContext || window.webkitAudioContext)();
       const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6; comp.connect(ctx.destination);
-      saida = ctx.createGain(); saida.gain.value = mudo ? 0 : 0.7; saida.connect(comp);
+      saida = ctx.createGain(); saida.gain.value = mudo ? 0 : 2.4; saida.connect(comp);
       ruidoBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = ruidoBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(ctx.destination); s.start();
     }
@@ -54,5 +54,5 @@ const S = {
   carta() { chiado(0, 0.10, { vol: 0.16, f: 1500, ate: 4200, q: 0.9 }); },
   vitoria() { [[523, 0], [523, 0.14], [523, 0.28], [698, 0.42], [880, 0.70], [784, 0.92], [1047, 1.14]].forEach(([f, t]) => { nota(f, t, 0.36, { vol: 0.18 }); nota(f / 2, t, 0.36, { vol: 0.10, tipo: 'sawtooth', filtro: 1400 }); }); palmas(0.7, 3.6, 1.15); },
 };
-export const som = Object.fromEntries(Object.entries(S).map(([k, f]) => [k, (...a) => { if (pronto()) try { f(...a); } catch { /* som nunca derruba o jogo */ } }]));
+export const som = Object.fromEntries(Object.entries(S).map(([k, f]) => [k, (...a) => { if (pronto()) try { f(...a); } catch (e) { window.__somErro?.push(`${k}: ${e.message}`); /* som nunca derruba o jogo */ } }]));
 export const tremer = (p) => { try { if (navigator.userActivation?.hasBeenActive ?? true) navigator.vibrate?.(p); } catch { /* sem vibração */ } };

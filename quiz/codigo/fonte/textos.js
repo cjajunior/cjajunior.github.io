@@ -55,6 +55,7 @@ export const FALAS = [
 
 export const ERROS = {
   sem_rede: 'Sem conexão com o jogo. Confira a internet e tente de novo.',
+  sem_resposta: 'O servidor do jogo não respondeu. Tente de novo. Se faz mais de uma semana que ninguém joga, ele entra em pausa e precisa ser religado por quem criou.',
   servidor_fora: 'O servidor do jogo não respondeu. Tente de novo em alguns segundos.',
   sala_nao_existe: 'Não achei essa sala. Confira as quatro letras do código.',
   sala_cheia: 'A sala já tem 8 pessoas.',

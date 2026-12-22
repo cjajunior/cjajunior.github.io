@@ -29,7 +29,7 @@ async function rpc(fn, dados, { limite = 9000, vivo = false } = {}) {
       headers: { apikey: CHAVE, 'content-type': 'application/json' }, body: JSON.stringify(dados),
     });
     j = await r.json().catch(() => null);
-  } catch { throw new Falha('sem_rede'); } finally { clearTimeout(t); }
+  } catch { throw new Falha(navigator.onLine === false ? 'sem_rede' : 'sem_resposta'); } finally { clearTimeout(t); }
   if (!r.ok) throw new Falha(j?.code === 'P0001' ? j.message : 'servidor_fora', r.status);
   acertar(j?.agora, ini, Date.now());
   return j;

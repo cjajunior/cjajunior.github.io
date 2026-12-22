@@ -9,12 +9,15 @@ let camada = null, lampadas = null, acesas = -1, chegando = false, falasDe = new
 const limpar = () => { relogios.forEach(clearTimeout); relogios = []; };
 const em = (quando, f) => { const d = quando - agora(); if (d > -900) relogios.push(setTimeout(f, Math.max(0, d))); };
 
+// celular sem fôlego ou bonecos que não carregam: troca o 3D pelos retratos e o jogo segue
+let desistir = () => {};
 export function montarPalco(tela, baloes, lamps, aoPesar) {
+  desistir = () => { if (!palco) return; palco.parou = true; palco = null; setInterval(quadro, 200); aoPesar?.(); };
   camada = baloes; lampadas = lamps;
   try {
     if (window.__sem3d || new URLSearchParams(location.search).has('sem3d')) throw new Error('sem 3d');
     palco = new Palco(tela, { base: './3d/' });
-    if (window.__parado) { window.__quadro = (dt = 1 / 30, n = 1) => { for (let i = 0; i < n; i++) palco.passo(dt); palco.medir(); palco.desenhar(); quadro(); }; } else palco.ligar(quadro, () => { palco.parou = true; palco = null; setInterval(quadro, 200); aoPesar?.(); });
+    if (window.__parado) { window.__quadro = (dt = 1 / 30, n = 1) => { for (let i = 0; i < n; i++) palco.passo(dt); palco.medir(); palco.desenhar(); quadro(); }; } else palco.ligar(quadro, () => desistir());
     return true;
   } catch { palco = null; setInterval(quadro, 200); return false; }
 }
@@ -65,7 +68,7 @@ export function baloes(e) {
 }
 
 /* ------------------------------------------------ roteiro */
-const elenco = (js) => palco?.jogadores(js.map((j) => ({ id: j.id, avatar: j.avatar }))).catch(() => {});
+const elenco = (js) => palco?.jogadores(js.map((j) => ({ id: j.id, avatar: j.avatar }))).catch(() => desistir());
 let elencoAntes = '';
 function convocar(js) { const k = js.map((j) => j.id + j.avatar).join(); if (k === elencoAntes) return; const cresceu = elencoAntes && js.length > elencoAntes.split(',').filter(Boolean).length; elencoAntes = k; elenco(js); if (cresceu) som.entrou(); }
 

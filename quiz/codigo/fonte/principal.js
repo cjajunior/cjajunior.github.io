@@ -5,7 +5,7 @@ import { agora, chave, guardada, jogar, largar, loja, ouvir, retomar, sair } fro
 import { aoFalar, baloes, dirigir, montarPalco, palco, quemEsta } from './cena.js';
 import { aoFugir, telaAcesa, vigiar } from './guarda.js';
 import { destravar, estaMudo, mudar, som } from './som.js';
-import { Config, Espera, Fim, Inicio, Pergunta, Placar, Regras, Resultado, Rosto, Vez, ranking, usePassou } from './telas.js';
+import { Config, Espera, Fim, Inicio, Pergunta, Placar, Regras, Resultado, Rosto, Vez, linkDaSala, ranking, usePassou } from './telas.js';
 import { PERSONAGENS, TURMA, daPessoa, erroEm, oFulano } from './textos.js';
 import { Icone } from './icones.js';
 
@@ -51,7 +51,7 @@ function App() {
 
   // endereço da página sempre com o código da sala; o botão "voltar" do celular não derruba ninguém
   useEffect(() => {
-    if (!loja.sala) return; const url = `${location.pathname}?sala=${loja.sala}`; history.replaceState({ b: 0 }, '', url); history.pushState({ b: 1 }, '', url);
+    if (!loja.sala) return; const url = linkDaSala(loja.sala); history.replaceState({ b: 0 }, '', url); history.pushState({ b: 1 }, '', url);
     const f = () => { history.pushState({ b: 1 }, '', url); setFolha('menu'); }; addEventListener('popstate', f); telaAcesa(true);
     return () => { removeEventListener('popstate', f); telaAcesa(false); };
   }, [loja.sala]);
@@ -88,7 +88,7 @@ function App() {
 
   const trocarSom = () => { mudar(!mudo); setMudo(!mudo); som.toque(); };
   const expulso = loja.expulso;
-  const deixar = async () => { setFolha(null); history.replaceState(null, '', location.pathname); setConvite(null); setVoltar(null); await sair(); };
+  const deixar = async () => { setFolha(null); history.replaceState(null, '', linkDaSala()); setConvite(null); setVoltar(null); await sair(); };
   if (abrindo) return html`<${Moldura} tela=${tela} camada=${camada} lamps=${lamps} classe="abrindo" falas=${[]} tem3d=${tem3d}><p class="esperando">Abrindo o palco…</p><//>`;
 
   const roletando = e && (e.fase === 'vez' || (e.fase === 'pergunta' && !comecou && (t.q || 1) === 1));
@@ -101,7 +101,7 @@ function App() {
         ${fase === 'inicio' && html`<div class="logo">Na Berlinda</div>`}`}>
     ${!loja.rede && e && html`<p class="faixa" role="status">Sem conexão. Tentando voltar…</p>`}
     ${e?.pausada && fase === 'jogo' && html`<p class="faixa calma">Pausa. ${e.fase === 'vez' ? 'A roleta está travada até a partida continuar.' : 'A partida para depois desta pergunta.'}</p>`}
-    ${fase === 'inicio' && html`<${Inicio} convite=${convite} semConvite=${() => { setConvite(null); history.replaceState(null, '', location.pathname); }} quem=${quem} setQuem=${setQuem} avisar=${avisar} regras=${() => setFolha('regras')}
+    ${fase === 'inicio' && html`<${Inicio} convite=${convite} semConvite=${() => { setConvite(null); history.replaceState(null, '', linkDaSala()); }} quem=${quem} setQuem=${setQuem} avisar=${avisar} regras=${() => setFolha('regras')}
       voltar=${voltarPara && { sala: voltarPara.sala, ir: async () => { if (!(await retomar(voltarPara))) { setVoltar(null); avisar('Essa sala não está mais com o seu lugar. Entre de novo com o código.'); } } }} />`}
     ${fase === 'sala' && html`<${Espera} e=${e} eu=${eu} avisar=${avisar} configurar=${() => setFolha('config')} regras=${() => setFolha('regras')} />`}
     ${fase === 'jogo' && html`<${Placar} e=${e} eu=${eu} />
@@ -133,7 +133,7 @@ function Menu({ e, eu, fase, avisar, abrir, mudo, trocarSom }) {
 const LAMPS = Array.from({ length: 22 }, (_, i) => html`<i key=${i} />`);
 function Moldura({ tela, camada, lamps, classe, falas, tem3d, e, tocar, topo, children }) {
   useLayoutEffect(() => { for (const el of camada.current?.children || []) el._w = 0; });
-  return html`<div class=${`app ${classe} ${tem3d ? '' : 'sem3d'}`}>
+  return html`<div class=${`app ${classe} ${tem3d ? '' : 'sem3d'} ${e?.ordem.length > 4 ? 'muitos' : ''}`}>
     <div class="palco"><canvas ref=${tela} class="tela" aria-hidden="true" onClick=${tocar} />
       ${!tem3d && html`<div class="fila">${(e?.jogadores || TURMA.map((a) => ({ id: a, avatar: a }))).map((j) => html`<${Rosto} key=${j.id} av=${j.avatar} t=${74} cls=${e?.vez === j.id ? 'na-vez' : ''} />`)}</div>`}
       <div class="baloes" ref=${camada} aria-hidden="true">${falas.map((b) => html`<span key=${`${b.id}${b.letra ? 'l' : 'f'}`} class=${`balao ${b.letra ? 'letra' : ''}`} data-id=${b.id} data-lado=${b.letra ? '1' : null}>${b.texto}</span>`)}</div>
