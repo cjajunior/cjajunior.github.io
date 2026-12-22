@@ -7,7 +7,7 @@ const BASE = LOCAL ? location.origin : 'https://neyrymrnoclgruirmpzu.supabase.co
 const CHAVE = 'sb_publishable_KCsFFSjHtJhf9XI7Xl_VIA_kwtu06Ud';
 
 // versão deste jogo; quando o servidor pede uma mais nova, a página recarrega (veja principal.js)
-export const JOGO = 3;
+export const JOGO = 4;
 
 export class Falha extends Error {
   constructor(cod, status = 0) { super(cod); this.cod = cod; this.status = status; }

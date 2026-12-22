@@ -3,23 +3,21 @@ export const CATS = {
   ciencia: { nome: 'Ciências', cor: '#4f9128' },
   historia: { nome: 'História', cor: '#c07a1f' },
   geografia: { nome: 'Geografia', cor: '#1b7fc0' },
-  politica: { nome: 'Política', cor: '#67707f', novo: true },
-  economia: { nome: 'Economia', cor: '#a9cb35', escuro: true, novo: true },
-  tecnologia: { nome: 'Tecnologia', cor: '#41bedb', escuro: true, novo: true },
+  filosofia: { nome: 'Filosofia', cor: '#d4307c' },
+  politica: { nome: 'Política', cor: '#67707f' },
+  economia: { nome: 'Economia', cor: '#a9cb35', escuro: true },
+  tecnologia: { nome: 'Tecnologia', cor: '#41bedb', escuro: true },
   brasil: { nome: 'Brasil', cor: '#f3b90c', escuro: true },
-  esportes: { nome: 'Esportes', cor: '#e2511f' },
   cinema: { nome: 'Cinema e TV', cor: '#7746c4' },
-  musica: { nome: 'Música', cor: '#d4307c' },
-  games: { nome: 'Games', cor: '#0c9485' },
 };
 // assunto que esta versão da página ainda não conhece não pode derrubar a tela
 export const assunto = (k) => CATS[k] || { nome: 'Assunto novo', cor: '#8c5a78' };
 export const GRUPOS = [
-  ['Matérias da escola', ['historia', 'geografia', 'ciencia']],
-  ['Mundo e atualidades', ['politica', 'economia', 'tecnologia', 'brasil']],
-  ['Diversão', ['esportes', 'cinema', 'musica', 'games']],
+  ['Matérias da escola', ['historia', 'geografia', 'ciencia', 'filosofia']],
+  ['Atualidades e cultura', ['politica', 'economia', 'tecnologia', 'brasil', 'cinema']],
 ];
-export const DIFICULDADE = ['', 'Fácil', 'Média', 'Difícil'];
+export const NIVEIS = [['facil', 'Fácil'], ['medio', 'Médio'], ['dificil', 'Difícil'], ['extremo', 'Muito difícil']];
+export const DIFICULDADE = ['', ...NIVEIS.map((n) => n[1])];
 export const LETRAS = ['A', 'B', 'C', 'D'];
 
 export const TURMA = ['luquinha', 'juninho', 'rafa', 'jhonny'];
@@ -39,11 +37,10 @@ export const oFulano = (j, maiuscula) => (TURMA.includes(j.avatar) && PERSONAGEN
 export const OPCOES = {
   rodadas: { nome: 'Rodadas', dica: 'Cada rodada é uma pergunta para cada um.', itens: [[5, '5'], [8, '8'], [10, '10'], [15, '15']] },
   tempo: { nome: 'Tempo para responder', itens: [[15, '15 s'], [20, '20 s'], [30, '30 s'], [45, '45 s']] },
-  nivel: { nome: 'Dificuldade', itens: [['crescente', 'Vai subindo'], ['facil', 'Fácil'], ['medio', 'Média'], ['dificil', 'Difícil'], ['misturado', 'Misturada']] },
+  nivel: { nome: 'Nível das perguntas', itens: NIVEIS },
   fuga: { nome: 'Quem sai da tela', itens: [['pergunta', 'Perde a pergunta'], ['pontos', 'Perde também 100 pontos'], ['fora', 'Fica fora da partida']] },
 };
-const SOBE = { crescente: 'as perguntas vão ficando difíceis', facil: 'perguntas fáceis', medio: 'perguntas médias', dificil: 'perguntas difíceis', misturado: 'dificuldade misturada' };
-export const resumoConfig = (c) => `${c.rodadas} rodadas, ${c.categorias.length === 1 ? `só ${assunto(c.categorias[0]).nome}` : `${c.categorias.length} assuntos`}, ${c.tempo} segundos por pergunta, ${SOBE[c.nivel]}. Quem sai da tela ${{ pergunta: 'perde a pergunta', pontos: 'perde a pergunta e 100 pontos', fora: 'fica fora da partida' }[c.fuga]}.`;
+export const resumoConfig = (c) => `${c.rodadas} rodadas, ${c.categorias.length === 1 ? `só ${assunto(c.categorias[0]).nome}` : `${c.categorias.length} assuntos`}, ${c.tempo} segundos por pergunta. Quem sai da tela ${{ pergunta: 'perde a pergunta', pontos: 'perde a pergunta e 100 pontos', fora: 'fica fora da partida' }[c.fuga]}.`;
 
 export const AJUDAS = [
   { id: 'cartas', nome: 'Cartas', dica: 'Escolha uma de quatro cartas. Ela tira de 0 a 3 respostas erradas.' },

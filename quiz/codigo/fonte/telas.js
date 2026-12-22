@@ -2,7 +2,7 @@
 import { html } from 'htm/preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { agora, chave, criar, entrar, espiar, falar, jogar, jogarAte, loja } from './rede.js';
-import { AJUDAS, CATS, DIFICULDADE, FALAS, GRUPOS, LETRAS, OPCOES, PERSONAGENS, TURMA, assunto, cor, daPessoa, erroEm, lista, mil, oFulano, resumoConfig, seg } from './textos.js';
+import { AJUDAS, CATS, DIFICULDADE, FALAS, GRUPOS, LETRAS, NIVEIS, OPCOES, PERSONAGENS, TURMA, assunto, cor, daPessoa, erroEm, lista, mil, oFulano, resumoConfig, seg } from './textos.js';
 import { Icone } from './icones.js';
 import { Roleta } from './roleta.js';
 import { som } from './som.js';
@@ -29,15 +29,20 @@ function useOcupado(avisar) {
   const [ocupado, por] = useState(false); const vivo = useRef(true); useEffect(() => () => { vivo.current = false; }, []);
   return [ocupado, async (f) => { if (ocupado) return; por(true); try { await f(); } catch (e) { avisar(erroEm(e)); } if (vivo.current) por(false); }];
 }
-const Segmento = ({ k, valor, mudar, trava }) => html`<fieldset class="grupo"><legend>${OPCOES[k].nome}</legend><div class="segmento">
-  ${OPCOES[k].itens.map(([v, nome]) => html`<button key=${v} type="button" class=${v === valor ? 'on' : ''} aria-pressed=${v === valor} disabled=${trava} onClick=${() => { som.toque(); mudar({ [k]: v }); }}>${nome}</button>`)}</div></fieldset>`;
+// marca a escolha na hora do toque e só volta atrás se o servidor não aceitar
+function Segmento({ k, valor, mudar, trava }) {
+  const [indo, por] = useState(null), agoraVale = indo ?? valor;
+  const escolher = async (v) => { if (v === agoraVale) return; som.toque(); por(v); await mudar({ [k]: v }); por(null); };
+  return html`<fieldset class="grupo"><legend>${OPCOES[k].nome}</legend><div class=${`segmento ${k}`}>
+    ${OPCOES[k].itens.map(([v, nome]) => html`<button key=${v} type="button" class=${v === agoraVale ? 'on' : ''} aria-pressed=${v === agoraVale} disabled=${trava} onClick=${() => escolher(v)}>${nome}</button>`)}</div></fieldset>`;
+}
 const Chave = ({ nome, dica, valor, mudar, trava }) => html`<button type="button" class="chave" role="switch" aria-checked=${valor} disabled=${trava} onClick=${() => { som.toque(); mudar(!valor); }}><span><b>${nome}</b>${dica && html`<small>${dica}</small>`}</span><i /></button>`;
 
 /* ---------------------------------------------------------------- início */
 const leGuardado = () => { try { return JSON.parse(localStorage.getItem('berlinda.quem')) || {}; } catch { return {}; } };
 const gravar = (q) => { try { localStorage.setItem('berlinda.quem', JSON.stringify(q)); } catch { /* aba anônima */ } };
 
-export function Inicio({ convite, semConvite, quem, setQuem, voltar, avisar, regras }) {
+export function Inicio({ convite, semConvite, quem, setQuem, voltar, avisar, regras, treinar }) {
   const [nome, setNome] = useState(() => leGuardado().nome || ''), [codigo, setCodigo] = useState('');
   const [la, setLa] = useState(null), [erro, setErro] = useState(null);
   const [ocupado, fazer] = useOcupado(avisar);
@@ -52,7 +57,7 @@ export function Inicio({ convite, semConvite, quem, setQuem, voltar, avisar, reg
   const pronto = quem && meuNome && !(convite && !convidado && jaEsta(quem));
   const guardar = () => gravar({ quem, nome });
   const entrarEm = (c) => fazer(async () => { guardar(); som.confirmar(); await entrar(c, meuNome, quem); });
-  const novaSala = (sozinho) => fazer(async () => { guardar(); som.confirmar(); await criar(meuNome, quem); if (sozinho) await jogar('comecar'); });
+  const novaSala = (nivel) => fazer(async () => { guardar(); som.confirmar(); await criar(meuNome, quem); if (nivel) { await jogar('config', { nivel }); await jogar('comecar'); } });
 
   return html`<section class="inicio">
     ${convite && html`<div class="convite">
@@ -72,14 +77,17 @@ export function Inicio({ convite, semConvite, quem, setQuem, voltar, avisar, reg
       <button class="bt" disabled=${!pronto || ocupado} onClick=${() => entrarEm(convite)}>${ocupado ? 'Entrando…' : 'Entrar na sala'}</button>
       <button class="link" onClick=${semConvite}>Criar outra sala ou usar outro código</button>` : html`
       ${voltar && html`<button class="bt claro" disabled=${ocupado} onClick=${() => fazer(voltar.ir)}>Voltar para a sala ${voltar.sala}</button>`}
-      <button class="bt" disabled=${!pronto || ocupado} onClick=${() => novaSala(false)}>${ocupado ? 'Só um instante…' : 'Criar sala'}</button>
+      <button class="bt" disabled=${!pronto || ocupado} onClick=${() => novaSala()}>${ocupado ? 'Só um instante…' : 'Criar sala'}</button>
       <form class="codigo-form" onSubmit=${(ev) => { ev.preventDefault(); if (codigo.length === 4 && pronto) entrarEm(codigo); }}>
         <input value=${codigo} inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck=${false} maxlength="4" placeholder="Código" aria-label="Código da sala" onInput=${(ev) => { const v = ev.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); ev.target.value = v; setCodigo(v); }} />
         <button class="bt claro" disabled=${codigo.length !== 4 || !pronto || ocupado}>Entrar</button>
       </form>
-      <div class="links"><button class="link" disabled=${!pronto || ocupado} onClick=${() => novaSala(true)}>Treinar sozinho</button><button class="link" onClick=${regras}>Como funciona</button></div>`}
+      <div class="links"><button class="link" disabled=${!pronto || ocupado} onClick=${() => { som.toque(); treinar(novaSala); }}>Treinar sozinho</button><button class="link" onClick=${regras}>Como funciona</button></div>`}
   </section>`;
 }
+
+// antes do treino, que começa na hora
+export const EscolheNivel = ({ escolher }) => html`<p>Escolha o nível das perguntas. O treino começa na hora.</p><div class="niveis">${NIVEIS.map(([v, nome], i) => html`<button key=${v} type="button" onClick=${() => escolher(v)}><b>${nome}</b><span>${(i + 1) * 100} pontos</span></button>`)}</div>`;
 
 /* ---------------------------------------------------------------- sala de espera */
 const CAMINHO = location.pathname.replace(/index\.html$/, '');
@@ -96,6 +104,7 @@ export function Espera({ e, eu, avisar, configurar, regras }) {
       <button class="bt claro so-icone" aria-label="Copiar o link da sala" onClick=${async () => { som.toque(); avisar(await copiar(link) ? 'Link copiado. É só mandar para a turma.' : link); }}><${Icone} n="copiar" t=${22} /></button>
     </div>
     <ul class="chegaram">${e.jogadores.map((j) => html`<li key=${j.id} class=${on(j) ? '' : 'longe'}><${Rosto} av=${j.avatar} t=${44} /><span><b>${j.nome}${j.id === eu ? ' (você)' : ''}</b><small>${!on(j) ? 'fora do ar' : j.id === e.dono ? 'comanda a sala' : 'pronto'}${j.vitorias ? `, ${j.vitorias} ${j.vitorias > 1 ? 'vitórias' : 'vitória'}` : ''}</small></span></li>`)}</ul>
+    <${Segmento} k="nivel" valor=${e.config.nivel} mudar=${(x) => fazer(() => jogar('config', x))} trava=${!dono} />
     <button class="regras-resumo" onClick=${configurar}><span>${resumoConfig(e.config)}</span><b>${dono ? 'Mudar' : 'Ver'}</b></button>
     ${dono ? html`<button class="bt grande" disabled=${ocupado} onClick=${() => fazer(async () => { som.confirmar(); await jogar('comecar'); })}>${ocupado ? 'Começando…' : prontos.length > 1 ? `Começar com ${prontos.length} jogadores` : 'Começar sozinho (treino)'}</button>`
       : html`<p class="esperando">Esperando ${chefe ? oFulano(chefe) : 'alguém'} começar a partida…</p>`}
@@ -108,11 +117,11 @@ export function Config({ e, eu, avisar }) {
   const mudar = (x) => fazer(() => jogar('config', x));
   return html`<div class="config">
     ${trava && html`<p class="nota">Quem muda as regras é ${achar(e, e.dono) ? oFulano(achar(e, e.dono)) : 'quem comanda a sala'}.</p>`}
-    ${['rodadas', 'tempo', 'nivel', 'fuga'].map((k) => html`<${Segmento} key=${k} k=${k} valor=${c[k]} mudar=${mudar} trava=${trava} />`)}
+    ${['nivel', 'rodadas', 'tempo', 'fuga'].map((k) => html`<${Segmento} key=${k} k=${k} valor=${c[k]} mudar=${mudar} trava=${trava} />`)}
     <${Chave} nome="Abrir outra janela também conta" dica="Vale para outra janela por cima do jogo ou a barra de notificações aberta por mais de 1 segundo." valor=${c.rigor} mudar=${(v) => mudar({ rigor: v })} trava=${trava} />
     <${Chave} nome="Ajudas" dica="Cartas, plateia, pular e +15 s, uma vez cada por partida." valor=${c.ajudas} mudar=${(v) => mudar({ ajudas: v })} trava=${trava} />
     <${Chave} nome="Palpites da plateia" dica="Quem assiste diz se o outro vai acertar e ganha 10 pontos quando adivinha." valor=${c.palpites} mudar=${(v) => mudar({ palpites: v })} trava=${trava} />
-    <fieldset class="grupo"><legend>Assuntos na roleta</legend>${GRUPOS.map(([titulo, ks]) => html`<div key=${titulo} class="familia"><p>${titulo}</p><div class="assuntos">${ks.filter((k) => !CATS[k].novo || loja.jogo > 1).map((k) => { const x = CATS[k], on = c.categorias.includes(k); return html`<button key=${k} type="button" class=${on ? 'on' : ''} aria-pressed=${on} disabled=${trava || on && c.categorias.length === 1} style=${{ '--c': x.cor, '--t': x.escuro ? '#2a0a1e' : '#fff' }} onClick=${() => { som.toque(); mudar({ categorias: on ? c.categorias.filter((y) => y !== k) : [...c.categorias, k] }); }}><${Icone} n=${k} t=${20} />${x.nome}</button>`; })}</div></div>`)}</fieldset>
+    <fieldset class="grupo"><legend>Assuntos na roleta</legend>${GRUPOS.map(([titulo, ks]) => html`<div key=${titulo} class="familia"><p>${titulo}</p><div class="assuntos">${ks.map((k) => { const x = CATS[k], on = c.categorias.includes(k); return html`<button key=${k} type="button" class=${on ? 'on' : ''} aria-pressed=${on} disabled=${trava || on && c.categorias.length === 1} style=${{ '--c': x.cor, '--t': x.escuro ? '#2a0a1e' : '#fff' }} onClick=${() => { som.toque(); mudar({ categorias: on ? c.categorias.filter((y) => y !== k) : [...c.categorias, k] }); }}><${Icone} n=${k} t=${20} />${x.nome}</button>`; })}</div></div>`)}</fieldset>
   </div>`;
 }
 
@@ -262,7 +271,8 @@ export function Fim({ e, eu, avisar, sair, configurar }) {
     <h2 class="grito">${solo ? (v.acertos / Math.max(1, v.respondidas) >= 0.7 ? 'Mandou bem!' : 'Fim do treino') : v.id === eu ? 'Você venceu!' : `${v.nome} venceu!`}</h2>
     <ol class="ranking">${r.map((j, i) => html`<li key=${j.id} class=${j.id === eu ? 'eu' : ''}><b class="pos">${i + 1}º</b><${Rosto} av=${j.avatar} t=${42} /><span><b>${j.nome}</b><small>${j.fora ? 'eliminado, ' : j.saiu ? 'saiu, ' : ''}${j.acertos} de ${j.respondidas} certas</small></span><strong>${mil(j.pontos)}</strong></li>`)}</ol>
     <div class="acoes">
-      ${dono ? html`<button class="bt grande" disabled=${ocupado} onClick=${() => fazer(async () => { som.confirmar(); await jogar('comecar'); })}>Jogar de novo</button>` : html`<p class="esperando">Esperando ${chefe ? oFulano(chefe) : 'alguém'} começar outra…</p>`}
+      ${dono ? html`<${Segmento} k="nivel" valor=${e.config.nivel} mudar=${(x) => fazer(() => jogar('config', x))} />
+        <button class="bt grande" disabled=${ocupado} onClick=${() => fazer(async () => { som.confirmar(); await jogar('comecar'); })}>Jogar de novo</button>` : html`<p class="esperando">Esperando ${chefe ? oFulano(chefe) : 'alguém'} começar outra…</p>`}
       <div class="dois"><button class="bt claro" onClick=${contar}>Mandar resultado</button>${dono ? html`<button class="bt claro" onClick=${configurar}>Mudar regras</button>` : html`<button class="bt claro" onClick=${sair}>Sair</button>`}</div>
       ${!solo && html`<${Falas} filtro=${['boa', 'ganhei', 'kkk', 'chora']} avisar=${avisar} />`}
     </div>
@@ -277,7 +287,7 @@ export const Regras = () => html`<div class="regras">
     <dt>Uma pergunta para cada um</dt><dd>Quem está na vez gira a roleta e responde. Acertando ou errando, a vez passa para o próximo.</dd>
     <dt>Todo mundo vê ao vivo</dt><dd>A turma lê a mesma pergunta e vê, na hora, qual resposta a pessoa está marcando.</dd>
     <dt>Saiu da tela, perdeu</dt><dd>Trocar de app ou de aba, bloquear o celular ou recarregar a página no meio da pergunta conta como fuga. Se foi sem querer, metade da turma pode dar outra chance.</dd>
-    <dt>Pontos</dt><dd>100 na fácil, 200 na média e 300 na difícil. Quem responde rápido ganha até metade a mais, e acertos seguidos rendem bônus. A última rodada vale o dobro.</dd>
+    <dt>Pontos</dt><dd>100 no Fácil, 200 no Médio, 300 no Difícil e 400 no Muito difícil. Quem responde rápido ganha até metade a mais, e acertos seguidos rendem bônus. A última rodada vale o dobro.</dd>
     <dt>Ajudas, uma vez cada por partida</dt><dd><ul>${AJUDAS.map((a) => html`<li key=${a.id}><${Icone} n=${a.id} t=${20} /><span><b>${a.nome}</b> ${a.dica}</span></li>`)}</ul></dd>
     <dt>Quem assiste também pontua</dt><dd>Diga se o outro vai acertar ou errar. Palpite certo vale 10 pontos.</dd>
   </dl>

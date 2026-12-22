@@ -5,7 +5,7 @@ import { JOGO, agora, chave, guardada, jogar, largar, loja, ouvir, retomar, sair
 import { aoFalar, baloes, dirigir, montarPalco, palco, quemEsta } from './cena.js';
 import { aoFugir, telaAcesa, vigiar } from './guarda.js';
 import { destravar, estaMudo, mudar, som } from './som.js';
-import { Config, Espera, Fim, Inicio, Pergunta, Placar, Regras, Resultado, Rosto, Vez, linkDaSala, ranking, usePassou } from './telas.js';
+import { Config, EscolheNivel, Espera, Fim, Inicio, Pergunta, Placar, Regras, Resultado, Rosto, Vez, linkDaSala, ranking, usePassou } from './telas.js';
 import { PERSONAGENS, TURMA, daPessoa, erroEm, oFulano } from './textos.js';
 import { Icone } from './icones.js';
 
@@ -29,7 +29,7 @@ function App() {
   const [, redesenhar] = useState(0), de_novo = () => redesenhar((n) => n + 1);
   useEffect(() => ouvir(de_novo), []); useEffect(() => { aoFalar(de_novo); }, []);
   const [abrindo, setAbrindo] = useState(true), [convite, setConvite] = useState(doLink), [voltarPara, setVoltar] = useState(null), [quem, setQuem] = useState(() => (PERSONAGENS[lembrado()] ? lembrado() : null));
-  const [folha, setFolha] = useState(null), [avisos, setAvisos] = useState([]), [mudo, setMudo] = useState(estaMudo()), [fugiu, setFugiu] = useState(null), [tem3d, setTem3d] = useState(true), [carregou, setCarregou] = useState(false);
+  const [folha, setFolha] = useState(null), [treino, setTreino] = useState(null), [avisos, setAvisos] = useState([]), [mudo, setMudo] = useState(estaMudo()), [fugiu, setFugiu] = useState(null), [tem3d, setTem3d] = useState(true), [carregou, setCarregou] = useState(false);
   const tela = useRef(null), camada = useRef(null), lamps = useRef(null);
   const avisar = (texto) => { const id = Math.random(); setAvisos((a) => [...a.slice(-1), { id, texto }]); setTimeout(() => setAvisos((a) => a.filter((x) => x.id !== id)), 4200); };
   const e = loja.sala ? loja.estado : null, eu = loja.eu, t = e?.turno;
@@ -110,7 +110,7 @@ function App() {
     ${!loja.rede && e && html`<p class="faixa" role="status">Sem conexão. Tentando voltar…</p>`}
     ${velho && parado && html`<p class="faixa calma">Tem uma versão nova do jogo. <button class="link" onClick=${() => location.reload()}>Atualizar</button></p>`}
     ${e?.pausada && fase === 'jogo' && html`<p class="faixa calma">Pausa. ${e.fase === 'vez' ? 'A roleta está travada até a partida continuar.' : 'A partida para depois desta pergunta.'}</p>`}
-    ${fase === 'inicio' && html`<${Inicio} convite=${convite} semConvite=${() => { setConvite(null); history.replaceState(null, '', linkDaSala()); }} quem=${quem} setQuem=${setQuem} avisar=${avisar} regras=${() => setFolha('regras')}
+    ${fase === 'inicio' && html`<${Inicio} convite=${convite} semConvite=${() => { setConvite(null); history.replaceState(null, '', linkDaSala()); }} quem=${quem} setQuem=${setQuem} avisar=${avisar} regras=${() => setFolha('regras')} treinar=${(f) => setTreino(() => f)}
       voltar=${voltarPara && { sala: voltarPara.sala, ir: async () => { try { if (await retomar(voltarPara)) return; avisar('Seu lugar nessa sala já foi liberado. Entre de novo com o código.'); } catch (x) { if (x.cod !== 'sala_nao_existe') throw x; largar(); avisar('Essa sala não existe mais. Crie outra.'); } setVoltar(null); } }} />`}
     ${fase === 'sala' && html`<${Espera} e=${e} eu=${eu} avisar=${avisar} configurar=${() => setFolha('config')} regras=${() => setFolha('regras')} />`}
     ${fase === 'jogo' && html`<${Placar} e=${e} eu=${eu} />
@@ -118,6 +118,7 @@ function App() {
       ${roletando ? html`<${Vez} key=${`${e.partida}.${t.n}`} e=${e} eu=${eu} avisar=${avisar} />` : e.fase === 'pergunta' || revelando ? html`<${Pergunta} e=${e} eu=${eu} avisar=${avisar} />` : html`<${Resultado} key=${`r${e.partida}.${t.n}`} e=${e} eu=${eu} avisar=${avisar} />`}`}
     ${fase === 'fim' && html`<${Fim} e=${e} eu=${eu} avisar=${avisar} sair=${() => setFolha('sair')} configurar=${() => setFolha('config')} />`}
 
+    ${treino && html`<${Folha} titulo="Treinar sozinho" fechar=${() => setTreino(null)}><${EscolheNivel} escolher=${(n) => { setTreino(null); treino(n); }} /><//>`}
     ${folha === 'regras' && html`<${Folha} titulo="Como funciona" fechar=${() => setFolha(null)}><${Regras} /><//>`}
     ${folha === 'config' && e && html`<${Folha} titulo="Regras da partida" fechar=${() => setFolha(null)}><${Config} e=${e} eu=${eu} avisar=${avisar} /><//>`}
     ${folha === 'sair' && html`<${Folha} titulo="Sair da sala?" fechar=${() => setFolha(null)}><p>${fase === 'jogo' && participo ? 'A partida continua sem você e seus pontos ficam parados.' : 'Você pode voltar depois com o mesmo link.'}</p><div class="dois"><button class="bt claro" onClick=${() => setFolha(null)}>Ficar</button><button class="bt perigo" onClick=${deixar}>Sair da sala</button></div><//>`}
