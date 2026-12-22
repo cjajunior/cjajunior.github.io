@@ -10,6 +10,8 @@ Jogar: **https://cjajunior.github.io/quiz/**
 - **Servidor**: funções em PostgreSQL no Supabase (`codigo/servidor/jogo.sql`). O banco sorteia as perguntas, controla o relógio, confere as respostas e soma os pontos. A resposta certa só sai do banco depois que a pessoa responde.
 - **Tempo real**: Supabase Realtime avisa cada mudança da sala e transmite, ao vivo, a opção que a pessoa está marcando.
 - **Saiu da tela**: a página avisa o servidor quando perde o foco, fecha ou recarrega no meio de uma pergunta. Isso não detecta um segundo aparelho.
+- **Assuntos**: História, Geografia, Ciências, Política, Economia, Tecnologia, Brasil, Esportes, Cinema e TV, Música e Games. Quem cria a sala escolhe quais entram na roleta.
+- **Versão**: a constante `JOGO` (`codigo/fonte/rede.js`) acompanha o número `jogo` que o servidor devolve. Publique a página primeiro e só depois aumente o número no servidor: quem estiver com a página antiga recarrega sozinho.
 
 ## Segurança
 
