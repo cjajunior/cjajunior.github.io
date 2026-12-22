@@ -2,7 +2,7 @@
 import { html } from 'htm/preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { agora, chave, criar, entrar, espiar, falar, jogar, jogarAte, loja } from './rede.js';
-import { AJUDAS, CATS, DIFICULDADE, FALAS, LETRAS, OPCOES, PERSONAGENS, TURMA, cor, daPessoa, erroEm, lista, mil, oFulano, resumoConfig, seg } from './textos.js';
+import { AJUDAS, CATS, DIFICULDADE, FALAS, GRUPOS, LETRAS, OPCOES, PERSONAGENS, TURMA, assunto, cor, daPessoa, erroEm, lista, mil, oFulano, resumoConfig, seg } from './textos.js';
 import { Icone } from './icones.js';
 import { Roleta } from './roleta.js';
 import { som } from './som.js';
@@ -112,7 +112,7 @@ export function Config({ e, eu, avisar }) {
     <${Chave} nome="Abrir outra janela também conta" dica="Vale para outra janela por cima do jogo ou a barra de notificações aberta por mais de 1 segundo." valor=${c.rigor} mudar=${(v) => mudar({ rigor: v })} trava=${trava} />
     <${Chave} nome="Ajudas" dica="Cartas, plateia, pular e +15 s, uma vez cada por partida." valor=${c.ajudas} mudar=${(v) => mudar({ ajudas: v })} trava=${trava} />
     <${Chave} nome="Palpites da plateia" dica="Quem assiste diz se o outro vai acertar e ganha 10 pontos quando adivinha." valor=${c.palpites} mudar=${(v) => mudar({ palpites: v })} trava=${trava} />
-    <fieldset class="grupo"><legend>Assuntos na roleta</legend><div class="assuntos">${Object.entries(CATS).map(([k, x]) => { const on = c.categorias.includes(k); return html`<button key=${k} type="button" class=${on ? 'on' : ''} aria-pressed=${on} disabled=${trava || on && c.categorias.length === 1} style=${{ '--c': x.cor, '--t': x.escuro ? '#2a0a1e' : '#fff' }} onClick=${() => { som.toque(); mudar({ categorias: on ? c.categorias.filter((y) => y !== k) : [...c.categorias, k] }); }}><${Icone} n=${k} t=${20} />${x.nome}</button>`; })}</div></fieldset>
+    <fieldset class="grupo"><legend>Assuntos na roleta</legend>${GRUPOS.map(([titulo, ks]) => html`<div key=${titulo} class="familia"><p>${titulo}</p><div class="assuntos">${ks.filter((k) => !CATS[k].novo || loja.jogo > 1).map((k) => { const x = CATS[k], on = c.categorias.includes(k); return html`<button key=${k} type="button" class=${on ? 'on' : ''} aria-pressed=${on} disabled=${trava || on && c.categorias.length === 1} style=${{ '--c': x.cor, '--t': x.escuro ? '#2a0a1e' : '#fff' }} onClick=${() => { som.toque(); mudar({ categorias: on ? c.categorias.filter((y) => y !== k) : [...c.categorias, k] }); }}><${Icone} n=${k} t=${20} />${x.nome}</button>`; })}</div></div>`)}</fieldset>
   </div>`;
 }
 
@@ -131,7 +131,7 @@ export function Placar({ e, eu }) {
 export function Vez({ e, eu, avisar }) {
   const t = e.turno, j = achar(e, e.vez), minha = e.vez === eu, girou = e.fase === 'pergunta', [ocupado, fazer] = useOcupado(avisar);
   const s = useSegundos(e.fase === 'vez' ? e.prazo : null), para = girou ? t.comeca - 950 : 0, parou = usePassou(girou ? para : Infinity) && girou, longe = !loja.online.includes(e.vez);
-  const girar = () => fazer(() => jogar('girar')), c = parou && CATS[t.categoria];
+  const girar = () => fazer(() => jogar('girar')), c = parou && assunto(t.categoria);
   return html`<section class=${`vez ${girou ? 'girando' : ''}`}>
     ${c ? html`<h2 class="saiu-assunto" style=${{ '--c': c.cor, '--t': c.escuro ? '#2a0a1e' : '#fff' }}><${Icone} n=${t.categoria} t=${30} />${c.nome}</h2>`
       : html`<h2 class="grito">${minha ? (t.perdoado ? 'Outra chance!' : 'Sua vez!') : `Vez ${daPessoa(j)}`}</h2>`}
@@ -163,7 +163,7 @@ export function Falas({ filtro, avisar }) {
 }
 
 export function Pergunta({ e, eu, avisar }) {
-  const t = e.turno, j = achar(e, e.vez), minha = e.vez === eu, k = chave(e), res = e.fase === 'resultado', c = CATS[t.categoria], euJ = achar(e, eu);
+  const t = e.turno, j = achar(e, e.vez), minha = e.vez === eu, k = chave(e), res = e.fase === 'resultado', c = assunto(t.categoria), euJ = achar(e, eu);
   const [marcada, setMarcada] = useState(null), [enviando, setEnviando] = useState(false), [cartas, setCartas] = useState(false);
   const ref = useRef({}); ref.current = { marcada, enviando, k };
   const apareceu = usePassou(t.comeca), acabou = usePassou(t.termina), meia = usePassou(t.palpite_ate), revelou = usePassou(res ? t.resolvido + (t.escolha != null ? 1600 : 0) : Infinity) && res;
@@ -248,7 +248,7 @@ export function premios(e) {
   const rap = js.filter((j) => j.mais_rapida_ms != null).sort((a, b) => a.mais_rapida_ms - b.mais_rapida_ms)[0]; if (rap) p.push(['tempo', 'Dedo mais rápido', [rap], `acertou uma em ${seg(rap.mais_rapida_ms)} s`]);
   const seq = topo((j) => j.melhor_sequencia, 3); if (seq) p.push(['certo', 'Maior sequência', seq.quem, `${seq.v} acertos seguidos`]);
   const pal = topo((j) => j.palpites_certos, 3); if (pal) p.push(['olho', 'Vidente da plateia', pal.quem, `${pal.v} palpites certos`]);
-  let esp = null; for (const j of js) for (const [c, x] of Object.entries(j.por_categoria)) if (x.a === x.t && x.a >= 2 && (!esp || x.a > esp.n)) esp = { j, c, n: x.a }; if (esp) p.push([esp.c, `Fera em ${CATS[esp.c].nome}`, [esp.j], `acertou as ${esp.n}`]);
+  let esp = null; for (const j of js) for (const [c, x] of Object.entries(j.por_categoria)) if (x.a === x.t && x.a >= 2 && (!esp || x.a > esp.n)) esp = { j, c, n: x.a }; if (esp) p.push([esp.c, `Fera em ${assunto(esp.c).nome}`, [esp.j], `acertou as ${esp.n}`]);
   const fug = topo((j) => j.fugas, 1); if (fug) p.push(['pular', 'Fujão da noite', fug.quem, `saiu da tela ${fug.v} ${fug.v > 1 ? 'vezes' : 'vez'}`]);
   const est = topo((j) => j.estouros, 2); if (est) p.push(['errado', 'Dormiu no ponto', est.quem, `deixou o tempo acabar ${est.v} vezes`]);
   return p;

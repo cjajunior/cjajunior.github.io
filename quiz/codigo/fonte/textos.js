@@ -1,14 +1,27 @@
 // Nomes, cores e frases usados em todo o jogo.
 export const CATS = {
-  historia: { nome: 'História e arte', cor: '#c07a1f' },
+  portugues: { nome: 'Português', cor: '#b3262f', novo: true },
+  matematica: { nome: 'Matemática', cor: '#3d50c3', novo: true },
+  ciencia: { nome: 'Ciências', cor: '#4f9128' },
+  historia: { nome: 'História', cor: '#c07a1f' },
   geografia: { nome: 'Geografia', cor: '#1b7fc0' },
-  ciencia: { nome: 'Ciência', cor: '#4f9128' },
+  ingles: { nome: 'Inglês', cor: '#f79c7c', escuro: true, novo: true },
+  politica: { nome: 'Política', cor: '#67707f', novo: true },
+  economia: { nome: 'Economia', cor: '#a9cb35', escuro: true, novo: true },
+  tecnologia: { nome: 'Tecnologia', cor: '#41bedb', escuro: true, novo: true },
+  brasil: { nome: 'Brasil', cor: '#f3b90c', escuro: true },
   esportes: { nome: 'Esportes', cor: '#e2511f' },
   cinema: { nome: 'Cinema e TV', cor: '#7746c4' },
   musica: { nome: 'Música', cor: '#d4307c' },
-  brasil: { nome: 'Brasil', cor: '#f3b90c', escuro: true },
   games: { nome: 'Games', cor: '#0c9485' },
 };
+// assunto que esta versão da página ainda não conhece não pode derrubar a tela
+export const assunto = (k) => CATS[k] || { nome: 'Assunto novo', cor: '#8c5a78' };
+export const GRUPOS = [
+  ['Matérias da escola', ['portugues', 'matematica', 'ciencia', 'historia', 'geografia', 'ingles']],
+  ['Mundo e atualidades', ['politica', 'economia', 'tecnologia', 'brasil']],
+  ['Diversão', ['esportes', 'cinema', 'musica', 'games']],
+];
 export const DIFICULDADE = ['', 'Fácil', 'Média', 'Difícil'];
 export const LETRAS = ['A', 'B', 'C', 'D'];
 

@@ -6,6 +6,9 @@ const BASE = LOCAL ? location.origin : 'https://neyrymrnoclgruirmpzu.supabase.co
 // chave pública do projeto, feita para ficar no navegador: ela só alcança as funções do jogo
 const CHAVE = 'sb_publishable_KCsFFSjHtJhf9XI7Xl_VIA_kwtu06Ud';
 
+// versão deste jogo; quando o servidor pede uma mais nova, a página recarrega (veja principal.js)
+export const JOGO = 2;
+
 export class Falha extends Error {
   constructor(cod, status = 0) { super(cod); this.cod = cod; this.status = status; }
 }
@@ -36,7 +39,7 @@ async function rpc(fn, dados, { limite = 9000, vivo = false } = {}) {
 }
 
 /* ---------------------------------------------------------- estado */
-export const loja = { sala: null, eu: null, token: null, estado: null, online: [], canal: 'indo', rede: true, expulso: false, escolha: null };
+export const loja = { sala: null, eu: null, token: null, estado: null, online: [], canal: 'indo', rede: true, expulso: false, escolha: null, jogo: 1 };
 const ouvintes = new Set(), falas = new Set();
 export const ouvir = (f) => { ouvintes.add(f); return () => ouvintes.delete(f); };
 export const ouvirFala = (f) => { falas.add(f); return () => falas.delete(f); };
@@ -50,6 +53,7 @@ const esquecer = () => { try { localStorage.removeItem(GUARDA); } catch { /* ide
 function receber(r) {
   if (!r) return;
   let muda = false;
+  if (r.jogo && r.jogo !== loja.jogo) { loja.jogo = r.jogo; muda = true; }
   if (!loja.rede) { loja.rede = true; muda = true; }
   if (r.online && r.online.join() !== loja.online.join()) { loja.online = r.online; muda = true; }
   if (r.dentro === false && loja.eu) { loja.expulso = true; muda = true; }

@@ -2,7 +2,7 @@
 import { html } from 'htm/preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { agora } from './rede.js';
-import { CATS } from './textos.js';
+import { assunto } from './textos.js';
 import { Traco } from './icones.js';
 import { som } from './som.js';
 
@@ -18,7 +18,7 @@ const poucoMovimento = () => matchMedia('(prefers-reduced-motion: reduce)').matc
 
 export function Roleta({ cats, alvo, para, semente = 0, children }) {
   const disco = useRef(null), ang = useRef(0);
-  const n = cats.length;
+  const n = cats.length, raio = n === 1 ? 0 : n > 9 ? 71 : 65, esc = Math.min(1.35, n === 1 ? 1.35 : (PI2 * raio / n - 6) / 24);
   useEffect(() => {
     let raf = 0;
     const por = (g) => { ang.current = g; disco.current?.setAttribute('transform', `rotate(${g.toFixed(2)})`); };
@@ -43,9 +43,9 @@ export function Roleta({ cats, alvo, para, semente = 0, children }) {
     <svg viewBox="-106 -112 212 218" aria-hidden="true">
       <circle r="103" fill="#5b0f2d" /><circle r="99" fill="#ffc83d" />
       <g ref=${disco}>
-        ${cats.map((c, i) => { const [x, y] = ponto((i + 0.5) / n * PI2, n === 1 ? 0 : 65); return html`<g key=${c}>
-          <path d=${fatia(i, n)} fill=${CATS[c].cor} stroke="#3a0e2c" stroke-width="1.5" />
-          <g transform=${`translate(${x} ${y}) rotate(${(i + 0.5) / n * 360}) scale(1.35) translate(-12 -12)`} color=${CATS[c].escuro ? '#2a0a1e' : '#fff'}><${Traco} n=${c} /></g>
+        ${cats.map((c, i) => { const [x, y] = ponto((i + 0.5) / n * PI2, raio); return html`<g key=${c}>
+          <path d=${fatia(i, n)} fill=${assunto(c).cor} stroke="#3a0e2c" stroke-width="1.5" />
+          <g transform=${`translate(${x} ${y}) rotate(${(i + 0.5) / n * 360}) scale(${esc.toFixed(3)}) translate(-12 -12)`} color=${assunto(c).escuro ? '#2a0a1e' : '#fff'}><${Traco} n=${c} /></g>
         </g>`; })}
       </g>
       ${Array.from({ length: 20 }, (_, i) => { const [x, y] = ponto(i / 20 * PI2, 95.500); return html`<circle key=${i} class=${`lamp ${i % 2 ? 'b' : ''}`} cx=${x} cy=${y} r="2.700" />`; })}

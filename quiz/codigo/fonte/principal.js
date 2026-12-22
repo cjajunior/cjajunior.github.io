@@ -1,7 +1,7 @@
 // Junta tudo: abre a página, escolhe a tela, cuida da passagem da vez e da regra de não sair da tela.
 import { html, render } from 'htm/preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { agora, chave, guardada, jogar, largar, loja, ouvir, retomar, sair } from './rede.js';
+import { JOGO, agora, chave, guardada, jogar, largar, loja, ouvir, retomar, sair } from './rede.js';
 import { aoFalar, baloes, dirigir, montarPalco, palco, quemEsta } from './cena.js';
 import { aoFugir, telaAcesa, vigiar } from './guarda.js';
 import { destravar, estaMudo, mudar, som } from './som.js';
@@ -60,6 +60,14 @@ function App() {
   const participo = e?.jogadores.find((j) => j.id === eu)?.na_partida;
   const online = loja.online.join();
 
+  // saiu versão nova: recarrega sozinho quando não atrapalha a partida; se não adiantar, mostra o botão
+  const velho = loja.jogo > JOGO, parado = fase !== 'jogo';
+  useEffect(() => {
+    if (!velho || !parado) return; let ja = null; try { ja = sessionStorage.getItem('berlinda.atualizou'); } catch { return; }
+    if (ja === String(loja.jogo)) return; try { sessionStorage.setItem('berlinda.atualizou', loja.jogo); } catch { return; }
+    location.reload();
+  }, [velho, parado]);
+
   // palco 3D e sons
   useEffect(() => {
     if (!carregou || abrindo) return;
@@ -100,6 +108,7 @@ function App() {
         <span class="topo-bts">${e && html`<button class="so-icone" aria-label="Menu" onClick=${() => setFolha('menu')}><${Icone} n="menu" t=${22} /></button>`}</span></div>
         ${fase === 'inicio' && html`<div class="logo">Na Berlinda</div>`}`}>
     ${!loja.rede && e && html`<p class="faixa" role="status">Sem conexão. Tentando voltar…</p>`}
+    ${velho && parado && html`<p class="faixa calma">Tem uma versão nova do jogo. <button class="link" onClick=${() => location.reload()}>Atualizar</button></p>`}
     ${e?.pausada && fase === 'jogo' && html`<p class="faixa calma">Pausa. ${e.fase === 'vez' ? 'A roleta está travada até a partida continuar.' : 'A partida para depois desta pergunta.'}</p>`}
     ${fase === 'inicio' && html`<${Inicio} convite=${convite} semConvite=${() => { setConvite(null); history.replaceState(null, '', linkDaSala()); }} quem=${quem} setQuem=${setQuem} avisar=${avisar} regras=${() => setFolha('regras')}
       voltar=${voltarPara && { sala: voltarPara.sala, ir: async () => { try { if (await retomar(voltarPara)) return; avisar('Seu lugar nessa sala já foi liberado. Entre de novo com o código.'); } catch (x) { if (x.cod !== 'sala_nao_existe') throw x; largar(); avisar('Essa sala não existe mais. Crie outra.'); } setVoltar(null); } }} />`}
