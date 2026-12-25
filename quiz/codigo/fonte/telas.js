@@ -2,7 +2,7 @@
 import { html } from 'htm/preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { agora, chave, criar, entrar, espiar, falar, jogar, jogarAte, loja } from './rede.js';
-import { AJUDAS, CATS, DIFICULDADE, FALAS, GRUPOS, LETRAS, NIVEIS, OPCOES, PERSONAGENS, TURMA, assunto, cor, daPessoa, erroEm, lista, mil, oFulano, resumoConfig, seg } from './textos.js';
+import { AJUDAS, CATS, DIFICULDADE, FALAS, GRUPOS, LETRAS, NIVEIS, OPCOES, inteira, PERSONAGENS, TURMA, assunto, cor, daPessoa, erroEm, lista, mil, oFulano, resumoConfig, seg } from './textos.js';
 import { Icone } from './icones.js';
 import { Roleta } from './roleta.js';
 import { som } from './som.js';
@@ -202,7 +202,7 @@ export function Pergunta({ e, eu, avisar }) {
   return html`<section class=${`pergunta ${minha ? 'minha' : 'plateia'} ${res ? 'fechada' : ''}`} key=${k}>
     <div class="ficha">
       <header style=${{ '--c': c.cor, '--t': c.escuro ? '#2a0a1e' : '#fff' }}><${Icone} n=${t.categoria} t=${22} /><b>${c.nome}</b><span>${DIFICULDADE[t.dificuldade]}, ${t.vale * (t.dobro ? 2 : 1)} pontos</span><${Relogio} ate=${t.termina} parado=${res ? Math.max(0, Math.ceil((t.termina - t.resolvido) / 1000)) || '0' : null} /></header>
-      <p class=${`enunciado ${t.enunciado.length > 72 ? 'longo' : ''}`}>${t.enunciado}</p>
+      <p class=${`enunciado ${t.enunciado.length > 72 ? 'longo' : ''}`}>${inteira(t.enunciado)}</p>
     </div>
     <div class="opcoes" role="group" aria-label="Respostas">${t.opcoes.map((o, i) => {
       const fora = t.eliminadas.includes(i), sel = aoVivo === i, certa = revelou && t.certa === i, errada = revelou && sel && !certa;
@@ -236,7 +236,7 @@ export function Resultado({ e, eu, avisar }) {
     <p class="quem-foi">${{ acertou: minha ? `Você ganhou ${mil(t.pontos)} pontos` : `${oFulano(j, true)} ganhou ${mil(t.pontos)} pontos`, errou: minha ? 'Não foi dessa vez' : `${oFulano(j, true)} foi de ${t.opcoes?.[t.escolha]}`, tempo: minha ? 'Você não respondeu a tempo' : `${oFulano(j, true)} não respondeu a tempo`,
       fuga: `${minha ? 'Você saiu' : `${oFulano(j, true)} saiu`} no meio da pergunta e ${e.config.fuga === 'fora' ? 'ficou fora da partida' : e.config.fuga === 'pontos' && t.pontos ? `perdeu a vez e ${Math.abs(t.pontos)} pontos` : 'perdeu a vez'}`, ausente: minha ? 'Você não girou a roleta a tempo' : `${oFulano(j, true)} não apareceu para girar` }[d]}</p>
     ${partes.length > 1 && html`<p class="conta-pontos">${partes.join(' + ')}${t.dobro ? ', tudo em dobro' : ''}</p>`}
-    ${t.certa != null && html`<div class="ficha resposta"><small>${t.enunciado}</small><b>${t.opcoes[t.certa]}</b>${t.nota && html`<p>${t.nota}</p>`}</div>`}
+    ${t.certa != null && html`<div class="ficha resposta"><small>${inteira(t.enunciado)}</small><b>${t.opcoes[t.certa]}</b>${t.nota && html`<p>${t.nota}</p>`}</div>`}
     ${d === 'fuga' && (minha ? html`<p class="chamada">Foi sem querer? Se a turma deixar, você ganha outra pergunta.</p>`
       : html`<button class="bt claro" disabled=${ocupado || t.perdoes.includes(eu)} onClick=${() => fazer(async () => { som.toque(); await jogar('perdoar'); })}>${t.perdoes.includes(eu) ? 'Você já deixou' : 'Dar outra chance'}${precisa > 1 ? ` (${t.perdoes.length} de ${precisa})` : ''}</button>`)}
     <div class="rodape"><button class="bt" disabled=${!pode || ocupado} onClick=${() => fazer(async () => { som.toque(); await jogar('avancar', { ja: true }); })}>${prox ? (prox.id === eu ? 'Agora é você' : `Agora é ${oFulano(prox)}`) : 'Ver o pódio'}${s != null ? ` (${s})` : ''}</button>
@@ -287,6 +287,7 @@ export const Regras = () => html`<div class="regras">
     <dt>Uma pergunta para cada um</dt><dd>Quem está na vez gira a roleta e responde. Acertando ou errando, a vez passa para o próximo.</dd>
     <dt>Todo mundo vê ao vivo</dt><dd>A turma lê a mesma pergunta e vê, na hora, qual resposta a pessoa está marcando.</dd>
     <dt>Saiu da tela, perdeu</dt><dd>Trocar de app ou de aba, bloquear o celular ou recarregar a página no meio da pergunta conta como fuga. Se foi sem querer, metade da turma pode dar outra chance.</dd>
+    <dt>Tempo para pensar</dt><dd>As perguntas de Lógica e de Matemática têm 10 segundos a mais.</dd>
     <dt>Pontos</dt><dd>100 no Fácil, 200 no Médio, 300 no Difícil e 400 no Muito difícil. Quem responde rápido ganha até metade a mais, e acertos seguidos rendem bônus. A última rodada vale o dobro.</dd>
     <dt>Ajudas, uma vez cada por partida</dt><dd><ul>${AJUDAS.map((a) => html`<li key=${a.id}><${Icone} n=${a.id} t=${20} /><span><b>${a.nome}</b> ${a.dica}</span></li>`)}</ul></dd>
     <dt>Quem assiste também pontua</dt><dd>Diga se o outro vai acertar ou errar. Palpite certo vale 10 pontos.</dd>

@@ -4,6 +4,8 @@ export const CATS = {
   historia: { nome: 'História', cor: '#c07a1f' },
   geografia: { nome: 'Geografia', cor: '#1b7fc0' },
   filosofia: { nome: 'Filosofia', cor: '#d4307c' },
+  logica: { nome: 'Lógica', cor: '#0c9485' },
+  matematica: { nome: 'Matemática', cor: '#e2511f' },
   politica: { nome: 'Política', cor: '#67707f' },
   economia: { nome: 'Economia', cor: '#a9cb35', escuro: true },
   tecnologia: { nome: 'Tecnologia', cor: '#41bedb', escuro: true },
@@ -14,10 +16,13 @@ export const CATS = {
 export const assunto = (k) => CATS[k] || { nome: 'Assunto novo', cor: '#8c5a78' };
 export const GRUPOS = [
   ['Matérias da escola', ['historia', 'geografia', 'ciencia', 'filosofia']],
+  ['Raciocínio, com 10 s a mais por pergunta', ['logica', 'matematica']],
   ['Atualidades e cultura', ['politica', 'economia', 'tecnologia', 'brasil', 'cinema']],
 ];
 export const NIVEIS = [['facil', 'Fácil'], ['medio', 'Médio'], ['dificil', 'Difícil'], ['extremo', 'Muito difícil']];
 export const DIFICULDADE = ['', ...NIVEIS.map((n) => n[1])];
+// uma sequência ("2, 3, 5, 7…") nunca se parte no fim da linha
+export const inteira = (t) => t.replace(/([\d…]|\b[A-Z]), (?=[\d…]|[A-Z]\b)/g, '$1,\u00a0');
 export const LETRAS = ['A', 'B', 'C', 'D'];
 
 export const TURMA = ['luquinha', 'juninho', 'rafa', 'jhonny'];
